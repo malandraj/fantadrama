@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<!-- FantaDrama · pagina del link d'invito (Figma 391:10629 iPhone, 391:10860 Android).
+     Link: …/invito/?c=CODICE  → nome della squadra dalla funzione invito-anteprima, passaggi per il telefono,
+     «Entra in FantaDrama» apre fantadrama://i/CODICE (l'app legge /i/CODICE, App.tsx codeFromUrl).
+     Stati: caricamento, pronto, invito non valido, invito già usato, aperta dal computer (codice QR). -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#192D28">
+<meta name="robots" content="noindex">
+<title>Invito · FantaDrama</title>
+<meta property="og:title" content="Invito a FantaDrama">
+<meta property="og:description" content="Fantamagnacacio · un invito personale per il presidente.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gelasio&family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,900;1,900&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#192D28;--inkStrong:#101C19;--paper:#F4F1E9;--raised:#FDFCF8;--sunken:#EAE6DC;--acid:#C8E359;--muted:#6A746B;--line:#D3D6C9;--line25:rgba(211,214,201,.25);--line10:rgba(211,214,201,.10)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--raised)}
+  body{font-family:Inter,-apple-system,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;background:var(--raised)}
+  .pagina{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--raised)}
+  /* hero: foto trattata + velo scuro (Figma «Team» 391:10847) */
+  .hero{position:relative;min-height:306px;padding:20px 20px 96px;display:flex;flex-direction:column;justify-content:space-between;color:var(--paper);background:var(--ink) url(hero.webp) center/cover no-repeat}
+  .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.8))}
+  .hero>*{position:relative}
+  .brand{text-align:center;font-weight:900;font-size:20px;line-height:20px;letter-spacing:-1px;color:var(--paper)}
+  .brand i{font-style:italic}
+  .label{font-weight:700;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .hero .label{color:var(--acid);margin-bottom:8px}
+  h1{font-family:Gelasio,Georgia,serif;font-weight:400;font-size:32px;line-height:42px;letter-spacing:-1.5px;color:var(--paper)}
+  /* pannello ink con la squadra, poi la card carta */
+  .pannello{background:var(--ink);border-radius:32px 32px 0 0;margin-top:-66px;position:relative;flex:1;display:flex;flex-direction:column}
+  .squadra{display:flex;gap:12px;align-items:center;padding:12px 20px}
+  .stemma{width:44px;height:44px;border-radius:12px;background:var(--acid);display:flex;align-items:center;justify-content:center;flex:none}
+  .scudo{width:21px;height:24px;background:var(--ink);border:1px solid var(--line10);border-radius:4px 4px 12px 12px;display:flex;align-items:center;justify-content:center;color:var(--acid);font-weight:900;font-size:8px;line-height:8px;letter-spacing:-1px}
+  .nome{font-weight:700;font-size:16px;line-height:25px;color:var(--paper)}
+  .nota{font-weight:500;font-size:12px;line-height:19px;color:var(--muted)}
+  .card{background:var(--raised);border:1px solid var(--line25);border-radius:32px 32px 0 0;padding:20px 20px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:20px;flex:1}
+  /* selettore iPhone / Android */
+  .schede{display:flex;gap:4px;padding:4px;background:var(--sunken);border:1px solid var(--line25);border-radius:24px}
+  .schede button{flex:1;border:0;background:transparent;border-radius:20px;padding:8px 4px;font:600 16px/19px Inter,sans-serif;color:var(--ink);cursor:pointer;transition:background-color .2s cubic-bezier(.23,1,.32,1)}
+  .schede button[aria-selected=true]{background:var(--raised)}
+  .passi{display:flex;flex-direction:column;gap:20px;list-style:none}
+  .passo{display:flex;gap:12px;align-items:flex-start}
+  .passo+.passo{border-top:1px solid var(--line);padding-top:20px}
+  .num{width:28px;height:28px;border-radius:8px;background:var(--sunken);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10px;letter-spacing:1px;flex:none}
+  .num.ora{background:var(--ink);color:var(--acid)}
+  .corpo{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
+  .t{font-weight:500;font-size:16px;line-height:25px}
+  .d{font-size:14px;line-height:21px;color:var(--muted);margin-top:4px}
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:37px;padding:8px 12px;border-radius:8px;font:600 16px/19px Inter,sans-serif;text-decoration:none;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s cubic-bezier(.23,1,.32,1)}
+  .btn:active{transform:scale(.97)}
+  .btn.sec{border:1px solid var(--ink);background:transparent}
+  .btn.pri{border:0;background:var(--acid)}
+  .codice{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-weight:500;font-size:12px;line-height:19px}
+  .codice .m{color:var(--muted)}
+  .copia{border:1px solid var(--line);background:transparent;border-radius:8px;padding:8px;font:600 12px/15px Inter,sans-serif;color:var(--ink);cursor:pointer;min-width:62px}
+  .avviso{font-size:14px;line-height:21px;color:var(--muted)}
+  .avviso b{color:var(--ink);font-weight:500}
+  /* scheletro del nome mentre carica */
+  .skel{display:inline-block;height:14px;border-radius:4px;background:rgba(244,241,233,.18);animation:pulse 1s ease-in-out infinite alternate}
+  @keyframes pulse{from{opacity:1}to{opacity:.5}}
+  .qr{width:168px;height:168px;margin:4px auto 0;padding:12px;background:#fff;border:1px solid var(--line);border-radius:16px}
+  .qr svg,.qr img{width:100%;height:100%;display:block}
+  .centro{text-align:center}
+  h2{font-family:Gelasio,Georgia,serif;font-weight:400;font-size:26px;line-height:32px;letter-spacing:-1px}
+  [hidden]{display:none!important}
+  @media (prefers-reduced-motion:reduce){.skel{animation:none}.btn,.schede button{transition:none}.btn:active{transform:none}}
+</style>
+</head>
+<body>
+<main class="pagina">
+  <header class="hero">
+    <p class="brand">fanta<i>drama</i></p>
+    <div>
+      <p class="label">Invito · Fantamagnacacio</p>
+      <h1>Presidente, la aspettano<br>in sala stampa</h1>
+    </div>
+  </header>
+
+  <section class="pannello">
+    <div class="squadra">
+      <div class="stemma"><div class="scudo" id="iniziale" aria-hidden="true"></div></div>
+      <div style="flex:1;min-width:0">
+        <p class="nome" id="nome"><span class="skel" style="width:128px"></span></p>
+        <p class="nota" id="nota">Valido per un solo telefono</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <!-- telefono: passaggi -->
+      <div id="vTelefono" hidden>
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <div class="schede" role="tablist" aria-label="Il suo telefono">
+            <button role="tab" id="tabI" aria-selected="true" aria-controls="passiI">iPhone</button>
+            <button role="tab" id="tabA" aria-selected="false" aria-controls="passiA">Android</button>
+          </div>
+          <ol class="passi" id="passiI" role="tabpanel" aria-labelledby="tabI">
+            <li class="passo"><span class="num">1</span><div class="corpo"><div><p class="t">Installa TestFlight</p><p class="d">L'app di Apple per le versioni di prova.</p></div>
+              <a class="btn sec" href="https://apps.apple.com/app/testflight/id899247664">Scarica TestFlight</a></div></li>
+            <li class="passo"><span class="num">2</span><div class="corpo"><div><p class="t">Installa FantaDrama</p><p class="d">Da TestFlight tocchi Accetta, poi Installa.</p></div>
+              <a class="btn sec" id="linkTestFlight" href="#">Apri in TestFlight</a></div></li>
+            <li class="passo" data-entra></li>
+          </ol>
+          <ol class="passi" id="passiA" role="tabpanel" aria-labelledby="tabA" hidden>
+            <li class="passo"><span class="num">1</span><div class="corpo"><div><p class="t">Diventa tester</p><p class="d">Con l'account Google del telefono.</p></div>
+              <a class="btn sec" href="https://play.google.com/apps/testing/it.fantadrama.app">Partecipa al test</a></div></li>
+            <li class="passo"><span class="num">2</span><div class="corpo"><div><p class="t">Installa FantaDrama</p><p class="d">Dal Play Store, come un'app normale.</p></div>
+              <a class="btn sec" href="https://play.google.com/store/apps/details?id=it.fantadrama.app">Apri Play Store</a></div></li>
+            <li class="passo" data-entra></li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- computer: codice QR -->
+      <div id="vComputer" class="centro" hidden style="display:flex;flex-direction:column;gap:12px">
+        <p class="label">FantaDrama è un'app per telefono</p>
+        <h2>Lo apra dal telefono</h2>
+        <p class="avviso">Inquadri il codice con la fotocamera del telefono, oppure si mandi questo link su WhatsApp.</p>
+        <div class="qr" id="qr" aria-label="Codice QR del link d'invito" role="img"></div>
+      </div>
+
+      <!-- errori -->
+      <div id="vErrore" hidden style="display:flex;flex-direction:column;gap:12px">
+        <p class="label" id="eLabel">Invito non valido</p>
+        <h2 id="eTitolo">Questo invito non funziona</h2>
+        <p class="avviso" id="eTesto"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<template id="tEntra">
+  <span class="num ora">3</span>
+  <div class="corpo">
+    <div><p class="t">Entri con il suo invito</p><p class="d">Il codice si inserisce da solo.</p></div>
+    <div>
+      <a class="btn pri" data-apri href="#">Entra in FantaDrama</a>
+      <div class="codice"><span><span class="m">Non si apre? </span>Codice <span data-codice></span></span><button class="copia" data-copia type="button">Copia</button></div>
+    </div>
+  </div>
+</template>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+<script>
+// Link pubblico di TestFlight (gruppo esterno). Finché non c'è, il pulsante apre TestFlight e basta.
+const TESTFLIGHT_URL = 'https://testflight.apple.com/';
+const ANTEPRIMA = 'https://omjgkgzbzgzagtafxatx.supabase.co/functions/v1/invito-anteprima';
+
+const $ = (id) => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const codice = (q.get('c') || location.hash.replace(/^#/, '') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+const ua = navigator.userAgent;
+const android = /android/i.test(ua);
+const iphone = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const telefono = android || iphone || (matchMedia('(pointer:coarse)').matches && innerWidth < 768);
+
+// passo 3, uguale nelle due schede
+document.querySelectorAll('[data-entra]').forEach((li) => li.appendChild($('tEntra').content.cloneNode(true)));
+document.querySelectorAll('[data-codice]').forEach((s) => { s.textContent = codice; });
+document.querySelectorAll('[data-apri]').forEach((a) => { a.href = 'fantadrama://i/' + codice; });
+$('linkTestFlight').href = TESTFLIGHT_URL;
+
+// copia il codice (con riserva per i browser interni che non hanno clipboard)
+document.querySelectorAll('[data-copia]').forEach((b) => b.addEventListener('click', async () => {
+  let ok = false;
+  try { await navigator.clipboard.writeText(codice); ok = true; } catch {
+    const t = document.createElement('textarea'); t.value = codice; t.setAttribute('readonly', ''); t.style.position = 'absolute'; t.style.left = '-9999px';
+    document.body.appendChild(t); t.select(); try { ok = document.execCommand('copy'); } catch {} t.remove();
+  }
+  b.textContent = ok ? 'Copiato' : 'Tenga premuto';
+  setTimeout(() => { b.textContent = 'Copia'; }, 2000);
+}));
+
+// schede
+function scheda(and) {
+  $('tabI').setAttribute('aria-selected', String(!and)); $('tabA').setAttribute('aria-selected', String(and));
+  $('passiI').hidden = and; $('passiA').hidden = !and;
+}
+$('tabI').addEventListener('click', () => scheda(false));
+$('tabA').addEventListener('click', () => scheda(true));
+scheda(android);
+
+function errore(label, titolo, testo) {
+  $('vTelefono').hidden = true; $('vComputer').hidden = true; $('vErrore').hidden = false;
+  $('eLabel').textContent = label; $('eTitolo').textContent = titolo; $('eTesto').textContent = testo;
+}
+function squadra(nome, iniziale) {
+  $('nome').textContent = nome; $('iniziale').textContent = iniziale;
+  document.title = 'Invito per ' + nome + ' · FantaDrama';
+}
+function mostraQR() {
+  const disegna = () => {
+    if (!window.qrcode) return;
+    const qr = qrcode(0, 'M'); qr.addData(location.href); qr.make();
+    $('qr').innerHTML = qr.createSvgTag({ margin: 0, scalable: true });
+  };
+  window.qrcode ? disegna() : addEventListener('load', disegna);
+}
+
+(async () => {
+  if (!codice) {
+    $('nome').textContent = 'Invito incompleto'; $('nota').textContent = 'Manca il codice nel link';
+    return errore('Link incompleto', 'Manca il codice', "Il link si è tagliato per strada. Chieda all'admin della lega di rimandarglielo.");
+  }
+  let r = null;
+  try { r = await fetch(ANTEPRIMA + '?c=' + encodeURIComponent(codice), { cache: 'no-store' }); } catch {}
+  if (r && r.status === 404) {
+    $('nome').textContent = 'Invito sconosciuto'; $('nota').textContent = 'Codice ' + codice;
+    return errore('Invito non valido', 'Questo invito non funziona', "Il codice non corrisponde a nessuna squadra. Controlli di aver aperto il link intero, o chieda all'admin della lega di rimandarglielo.");
+  }
+  if (r && r.ok) {
+    const s = await r.json();
+    squadra(s.nome, s.iniziale);
+    if (s.usato) {
+      $('nota').textContent = 'Invito già collegato a un telefono';
+      return errore('Invito già usato', 'Questo invito è già in uso', "Se è il suo telefono, apra direttamente FantaDrama. Se ha cambiato telefono, chieda all'admin della lega di liberare l'invito: conferenze e squadra restano.");
+    }
+  } else {
+    // rete o funzione non raggiungibili: la pagina funziona lo stesso, senza nome
+    $('nome').textContent = 'La sua squadra'; $('iniziale').textContent = 'F';
+  }
+  if (telefono) $('vTelefono').hidden = false; else { $('vComputer').hidden = false; mostraQR(); }
+})();
+</script>
+</body>
+</html>
