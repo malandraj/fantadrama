@@ -67,6 +67,42 @@
   .centro{text-align:center}
   h2{font-family:Gelasio,Georgia,serif;font-weight:400;font-size:26px;line-height:32px;letter-spacing:-1px}
   [hidden]{display:none!important}
+  /* ── Movimento (vendor/transitions.dev: 16 tabs sliding, 14 skeleton reveal, 18 texts reveal) ── */
+  :root{--ease-smooth:cubic-bezier(.22,1,.36,1)}
+  /* schede: la pillola scorre sotto le etichette (250 ms) */
+  .schede{position:relative}
+  .schede button,.copia{-webkit-tap-highlight-color:transparent}
+  .schede button{position:relative;z-index:1;transition:color 250ms var(--ease-smooth)}
+  .schede button[aria-selected=true]{background:transparent}
+  .pillola{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:20px;background:var(--raised);z-index:0;pointer-events:none;
+    transition:transform 250ms var(--ease-smooth),width 250ms var(--ease-smooth);will-change:transform,width}
+  .pillola.subito{transition:none}
+  /* cambio scheda: i passi entrano con una sfocatura leggera, 40 ms l'uno dall'altro */
+  .passi.entra .passo{animation:entra 250ms var(--ease-smooth) both}
+  .passi.entra .passo:nth-child(2){animation-delay:40ms}
+  .passi.entra .passo:nth-child(3){animation-delay:80ms}
+  @keyframes entra{from{opacity:0;transform:translateY(4px);filter:blur(2px)}}
+  /* apertura: testata e squadra salgono sfocate, una riga dopo l'altra (500 ms, 12 px, 40 ms) */
+  .riga{opacity:0;transform:translateY(12px);filter:blur(3px);transition:opacity 500ms var(--ease-smooth),transform 500ms var(--ease-smooth),filter 500ms var(--ease-smooth)}
+  .riga.r2{transition-delay:40ms}.riga.r3{transition-delay:80ms}.riga.r4{transition-delay:120ms}
+  .mostra .riga{opacity:1;transform:none;filter:none}
+  /* scheletro e contenuto sovrapposti: dissolvenza incrociata con sfocatura (400 ms) */
+  .strati{display:grid}
+  .strati>*{grid-area:1/1;min-width:0}
+  .carica{display:flex;flex-direction:column;gap:20px;transition:opacity 400ms ease-in-out,filter 400ms ease-in-out}
+  .carica.via{opacity:0;filter:blur(2px);pointer-events:none}
+  .rivela{animation:rivela 400ms ease-in-out both}
+  @keyframes rivela{from{opacity:0;filter:blur(2px)}}
+  .sk{background:var(--sunken);border-radius:8px;animation:pulse 1s ease-in-out infinite alternate}
+  .sk-riga{display:flex;gap:12px;align-items:flex-start}
+  .sk-riga+.sk-riga{border-top:1px solid var(--line);padding-top:20px}
+  @media (prefers-reduced-motion:reduce){
+    .pillola,.schede button{transition:none}
+    .passi.entra .passo,.rivela{animation:none}
+    .riga{transform:none;filter:none;transition:opacity 200ms ease}
+    .carica{transition:opacity 200ms ease}.carica.via{filter:none}
+    .sk{animation:none}
+  }
   @media (prefers-reduced-motion:reduce){.skel{animation:none}.btn,.schede button{transition:none}.btn:active{transform:none}}
 </style>
 </head>
@@ -75,13 +111,13 @@
   <header class="hero">
     <p class="brand">fanta<i>drama</i></p>
     <div>
-      <p class="label">Invito · Fantamagnacacio</p>
-      <h1>Presidente, la aspettano<br>in sala stampa</h1>
+      <p class="label riga">Invito · Fantamagnacacio</p>
+      <h1 class="riga r2">Presidente, la aspettano<br>in sala stampa</h1>
     </div>
   </header>
 
   <section class="pannello">
-    <div class="squadra">
+    <div class="squadra riga r3">
       <div class="stemma"><div class="scudo" id="iniziale" aria-hidden="true"></div></div>
       <div style="flex:1;min-width:0">
         <p class="nome" id="nome"><span class="skel" style="width:128px"></span></p>
@@ -89,11 +125,22 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card riga r4">
+     <div class="strati">
+      <!-- scheletro mentre arriva il nome della squadra -->
+      <div class="carica" id="vCarica" aria-hidden="true">
+        <div class="sk" style="height:49px;border-radius:24px"></div>
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <div class="sk-riga"><div class="sk" style="width:28px;height:28px"></div><div style="flex:1;display:flex;flex-direction:column;gap:10px"><div class="sk" style="width:55%;height:16px"></div><div class="sk" style="width:85%;height:12px"></div><div class="sk" style="height:37px;margin-top:6px"></div></div></div>
+          <div class="sk-riga"><div class="sk" style="width:28px;height:28px"></div><div style="flex:1;display:flex;flex-direction:column;gap:10px"><div class="sk" style="width:50%;height:16px"></div><div class="sk" style="width:75%;height:12px"></div><div class="sk" style="height:37px;margin-top:6px"></div></div></div>
+          <div class="sk-riga"><div class="sk" style="width:28px;height:28px"></div><div style="flex:1;display:flex;flex-direction:column;gap:10px"><div class="sk" style="width:60%;height:16px"></div><div class="sk" style="width:65%;height:12px"></div><div class="sk" style="height:37px;margin-top:6px"></div></div></div>
+        </div>
+      </div>
       <!-- telefono: passaggi -->
       <div id="vTelefono" hidden>
         <div style="display:flex;flex-direction:column;gap:20px">
           <div class="schede" role="tablist" aria-label="Il suo telefono">
+            <span class="pillola subito" id="pillola" aria-hidden="true"></span>
             <button role="tab" id="tabI" aria-selected="true" aria-controls="passiI">iPhone</button>
             <button role="tab" id="tabA" aria-selected="false" aria-controls="passiA">Android</button>
           </div>
@@ -128,6 +175,7 @@
         <h2 id="eTitolo">Questo invito non funziona</h2>
         <p class="avviso" id="eTesto"></p>
       </div>
+     </div>
     </div>
   </section>
 </main>
@@ -174,21 +222,53 @@ document.querySelectorAll('[data-copia]').forEach((b) => b.addEventListener('cli
   setTimeout(() => { b.textContent = 'Copia'; }, 2000);
 }));
 
-// schede
-function scheda(and) {
+// schede: la pillola va sotto la scheda scelta; i passi nuovi entrano in sequenza
+let suAndroid = android;
+function pillola(anima) {
+  const b = suAndroid ? $('tabA') : $('tabI'), p = $('pillola');
+  if (!b.offsetWidth) return;
+  p.classList.toggle('subito', !anima);
+  p.style.width = b.offsetWidth + 'px';
+  p.style.transform = 'translateX(' + b.offsetLeft + 'px)';
+}
+function scheda(and, anima) {
+  if (and === suAndroid && anima) return;
+  suAndroid = and;
   $('tabI').setAttribute('aria-selected', String(!and)); $('tabA').setAttribute('aria-selected', String(and));
   $('passiI').hidden = and; $('passiA').hidden = !and;
+  pillola(anima);
+  if (anima) { const l = and ? $('passiA') : $('passiI'); l.classList.remove('entra'); void l.offsetWidth; l.classList.add('entra'); }
 }
-$('tabI').addEventListener('click', () => scheda(false));
-$('tabA').addEventListener('click', () => scheda(true));
-scheda(android);
+$('tabI').addEventListener('click', () => scheda(false, true));
+$('tabA').addEventListener('click', () => scheda(true, true));
+addEventListener('resize', () => pillola(false));
+scheda(android, false);
+
+// apertura: testata e squadra salgono appena i caratteri sono pronti (al massimo 400 ms di attesa)
+const parti = () => requestAnimationFrame(() => document.body.classList.add('mostra'));
+Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 400))]).then(parti);
+
+// il contenuto prende il posto dello scheletro (che resta almeno 350 ms, per non lampeggiare)
+const t0 = Date.now();
+async function vista(el) {
+  const resta = 350 - (Date.now() - t0);
+  if (resta > 0) await new Promise((r) => setTimeout(r, resta));
+  el.hidden = false; el.classList.add('rivela');
+  if (el === $('vTelefono')) pillola(false);
+  $('vCarica').classList.add('via');
+  setTimeout(() => { $('vCarica').hidden = true; }, 450);
+}
 
 function errore(label, titolo, testo) {
-  $('vTelefono').hidden = true; $('vComputer').hidden = true; $('vErrore').hidden = false;
+  $('vTelefono').hidden = true; $('vComputer').hidden = true; vista($('vErrore'));
   $('eLabel').textContent = label; $('eTitolo').textContent = titolo; $('eTesto').textContent = testo;
 }
+function nomeVisibile(testo) {
+  const s = document.createElement('span'); s.className = 'rivela'; s.textContent = testo;
+  $('nome').replaceChildren(s);
+}
 function squadra(nome, iniziale) {
-  $('nome').textContent = nome; $('iniziale').textContent = iniziale;
+  nomeVisibile(nome); $('iniziale').textContent = iniziale;
   document.title = 'Invito per ' + nome + ' · FantaDrama';
 }
 function mostraQR() {
@@ -202,13 +282,13 @@ function mostraQR() {
 
 (async () => {
   if (!codice) {
-    $('nome').textContent = 'Invito incompleto'; $('nota').textContent = 'Manca il codice nel link';
+    nomeVisibile('Invito incompleto'); $('nota').textContent = 'Manca il codice nel link';
     return errore('Link incompleto', 'Manca il codice', "Il link si è tagliato per strada. Chieda all'admin della lega di rimandarglielo.");
   }
   let r = null;
   try { r = await fetch(ANTEPRIMA + '?c=' + encodeURIComponent(codice), { cache: 'no-store' }); } catch {}
   if (r && r.status === 404) {
-    $('nome').textContent = 'Invito sconosciuto'; $('nota').textContent = 'Codice ' + codice;
+    nomeVisibile('Invito sconosciuto'); $('nota').textContent = 'Codice ' + codice;
     return errore('Invito non valido', 'Questo invito non funziona', "Il codice non corrisponde a nessuna squadra. Controlli di aver aperto il link intero, o chieda all'admin della lega di rimandarglielo.");
   }
   if (r && r.ok) {
@@ -220,9 +300,9 @@ function mostraQR() {
     }
   } else {
     // rete o funzione non raggiungibili: la pagina funziona lo stesso, senza nome
-    $('nome').textContent = 'La sua squadra'; $('iniziale').textContent = 'F';
+    nomeVisibile('La sua squadra'); $('iniziale').textContent = 'F';
   }
-  if (telefono) $('vTelefono').hidden = false; else { $('vComputer').hidden = false; mostraQR(); }
+  if (telefono) vista($('vTelefono')); else { vista($('vComputer')); mostraQR(); }
 })();
 </script>
 </body>
